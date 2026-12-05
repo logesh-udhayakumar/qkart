@@ -6,9 +6,9 @@ const theme = createTheme({
   },
   palette: {
     primary: {
-      light: "#33af8c",
+      light: "#45c09f",
       main: "#00a278",
-      dark: "007153",
+      dark: "#00845c",
       contrastText: "#fff",
     },
   },
