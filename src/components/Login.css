@@ -1,46 +1,11 @@
 .content {
-<<<<<<< ours
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 10vh;
-  }
-  
-  .form {
-    display: flex;
-    flex-direction: column;
-    padding: 2rem;
-    background-color: #f9f9f9;
-    border-radius: 4px;
-    width: 400px;
-  }
-  
-  .title {
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-  
-  .secondary-action {
-    text-align: center;
-    margin-top: 1rem;
-  }
-  
-  .link {
-    color: #00a278;
-    text-decoration: none;
-  }
-  
-  .link:hover {
-    text-decoration: underline;
-  }
-=======
     background-image: url("../assets/hero_image.png");
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     display: flex;
     justify-content: center;
-    height: 70vh;
+    min-height: 70vh;
 }
 
 .form {
@@ -93,4 +58,3 @@
         min-width: 24rem;
     }
 }
->>>>>>> theirs

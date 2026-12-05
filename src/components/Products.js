@@ -25,23 +25,15 @@ const Products = () => {
 
 
   return (
-    <div>
-      <Header>
-
-      </Header>
-
-       <Grid container>
-         <Grid item className="product-grid">
-           <Box className="hero">
-             <p className="hero-heading">
-               India’s <span className="hero-highlight">FASTEST DELIVERY</span>{" "}
-               to your door step
-             </p>
-           </Box>
-         </Grid>
-       </Grid>
+    <Box display="flex" flexDirection="column" minHeight="100vh">
+      <Header />
+      <Box className="hero" flexGrow={1}>
+        <p className="hero-heading">
+          India’s <span className="hero-highlight">FASTEST DELIVERY</span> to your door step
+        </p>
+      </Box>
       <Footer />
-    </div>
+    </Box>
   );
 };
 
