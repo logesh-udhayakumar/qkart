@@ -63,9 +63,8 @@ import Header from "./Header";
  * @property { String} value - Latest value of the address being typed
  */
 
-// TODO: CRIO_TASK_MODULE_CHECKOUT - Should allow to type a new address in the text field and add the new address or cancel adding new address
 /**
- * Returns the complete data on all products in cartData by searching in productsData
+ * View to type a new address and add it, or cancel adding it
  *
  * @param { String } token
  *    Login token
@@ -95,15 +94,29 @@ const AddNewAddressView = ({
         multiline
         minRows={4}
         placeholder="Enter your complete address"
+        value={newAddress.value}
+        onChange={(e) =>
+          handleNewAddress((currNewAddress) => ({
+            ...currNewAddress,
+            value: e.target.value,
+          }))
+        }
       />
       <Stack direction="row" my="1rem">
         <Button
           variant="contained"
+          onClick={() => addAddress(token, newAddress)}
         >
           Add
         </Button>
         <Button
           variant="text"
+          onClick={() =>
+            handleNewAddress((currNewAddress) => ({
+              ...currNewAddress,
+              isAddingNewAddress: false,
+            }))
+          }
         >
           Cancel
         </Button>
@@ -137,13 +150,9 @@ const Checkout = () => {
       } else {
         enqueueSnackbar(
           "Could not fetch products. Check that the backend is running, reachable and returns valid JSON.",
-<<<<<<< ours
-          { variant: "error" }
-=======
           {
             variant: "error",
           }
->>>>>>> theirs
         );
       }
     }
@@ -162,9 +171,6 @@ const Checkout = () => {
     } catch {
       enqueueSnackbar(
         "Could not fetch cart details. Check that the backend is running, reachable and returns valid JSON.",
-<<<<<<< ours
-        { variant: "error" }
-=======
         {
           variant: "error",
         }
@@ -177,26 +183,6 @@ const Checkout = () => {
    * Fetch list of addresses for a user
    *
    * API Endpoint - "GET /user/addresses"
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "_id": "",
-   *          "address": "Test address\n12th street, Mumbai"
-   *      },
-   *      {
-   *          "_id": "BW0jAAeDJmlZCF8i",
-   *          "address": "New address \nKolam lane, Chennai"
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 401
-   * {
-   *      "success": false,
-   *      "message": "Protected route, Oauth2 Bearer token not found"
-   * }
    */
   const getAddresses = async (token) => {
     if (!token) return;
@@ -216,7 +202,6 @@ const Checkout = () => {
         {
           variant: "error",
         }
->>>>>>> theirs
       );
       return null;
     }
@@ -225,41 +210,23 @@ const Checkout = () => {
   /**
    * Handler function to add a new address and display the latest list of addresses
    *
-   * @param { String } token
-   *    Login token
-   *
-   * @param { NewAddress } newAddress
-   *    Data on new address being added
-   *
-   * @returns { Array.<Address> }
-   *    Latest list of addresses
-   *
    * API Endpoint - "POST /user/addresses"
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "_id": "",
-   *          "address": "Test address\n12th street, Mumbai"
-   *      },
-   *      {
-   *          "_id": "BW0jAAeDJmlZCF8i",
-   *          "address": "New address \nKolam lane, Chennai"
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 401
-   * {
-   *      "success": false,
-   *      "message": "Protected route, Oauth2 Bearer token not found"
-   * }
    */
   const addAddress = async (token, newAddress) => {
     try {
-      // TODO: CRIO_TASK_MODULE_CHECKOUT - Add new address to the backend and display the latest list of addresses
+      const response = await axios.post(
+        `${config.endpoint}/user/addresses`,
+        { address: newAddress.value },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
+      setAddresses({ ...addresses, all: response.data });
+      setNewAddress({ isAddingNewAddress: false, value: "" });
+      return response.data;
     } catch (e) {
       if (e.response) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
@@ -277,41 +244,21 @@ const Checkout = () => {
   /**
    * Handler function to delete an address from the backend and display the latest list of addresses
    *
-   * @param { String } token
-   *    Login token
-   *
-   * @param { String } addressId
-   *    Id value of the address to be deleted
-   *
-   * @returns { Array.<Address> }
-   *    Latest list of addresses
-   *
    * API Endpoint - "DELETE /user/addresses/:addressId"
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "_id": "",
-   *          "address": "Test address\n12th street, Mumbai"
-   *      },
-   *      {
-   *          "_id": "BW0jAAeDJmlZCF8i",
-   *          "address": "New address \nKolam lane, Chennai"
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 401
-   * {
-   *      "success": false,
-   *      "message": "Protected route, Oauth2 Bearer token not found"
-   * }
    */
   const deleteAddress = async (token, addressId) => {
     try {
-      // TODO: CRIO_TASK_MODULE_CHECKOUT - Delete selected address from the backend and display the latest list of addresses
+      const response = await axios.delete(
+        `${config.endpoint}/user/addresses/${addressId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
+      setAddresses({ ...addresses, all: response.data });
+      return response.data;
     } catch (e) {
       if (e.response) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
@@ -326,88 +273,104 @@ const Checkout = () => {
     }
   };
 
-  // TODO: CRIO_TASK_MODULE_CHECKOUT - Validate request for checkout
   /**
    * Return if the request validation passed. If it fails, display appropriate warning message.
    *
-   * Validation checks - show warning message with given text if any of these validation fails
-   *
    *  1. Not enough balance available to checkout cart items
-   *    "You do not have enough balance in your wallet for this purchase"
-   *
    *  2. No addresses added for user
-   *    "Please add a new address before proceeding."
-   *
    *  3. No address selected for checkout
-   *    "Please select one shipping address to proceed."
-   *
-   * @param { Array.<CartItem> } items
-   *    Array of objects with complete data on products added to the cart
-   *
-   * @param { Addresses } addresses
-   *    Contains data on array of addresses and selected address id
-   *
-   * @returns { Boolean }
-   *    Whether validation passed or not
-   *
    */
   const validateRequest = (items, addresses) => {
+    const balance = Number(localStorage.getItem("balance"));
+
+    if (balance < getTotalCartValue(items)) {
+      enqueueSnackbar(
+        "You do not have enough balance in your wallet for this purchase",
+        { variant: "warning" }
+      );
+      return false;
+    }
+
+    if (!addresses.all.length) {
+      enqueueSnackbar("Please add a new address before proceeding.", {
+        variant: "warning",
+      });
+      return false;
+    }
+
+    if (!addresses.selected) {
+      enqueueSnackbar("Please select one shipping address to proceed.", {
+        variant: "warning",
+      });
+      return false;
+    }
+
+    return true;
   };
 
-  // TODO: CRIO_TASK_MODULE_CHECKOUT
   /**
    * Handler function to perform checkout operation for items added to the cart for the selected address
    *
-   * @param { String } token
-   *    Login token
-   *
-   * @param { Array.<CartItem } items
-   *    Array of objects with complete data on products added to the cart
-   *
-   * @param { Addresses } addresses
-   *    Contains data on array of addresses and selected address id
-   *
-   * @returns { Boolean }
-   *    If checkout operation was successful
-   *
    * API endpoint - "POST /cart/checkout"
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * {
-   *  "success": true
-   * }
-   *
-   * Example for failed response from backend:
-   * HTTP 400
-   * {
-   *  "success": false,
-   *  "message": "Wallet balance not sufficient to place order"
-   * }
-   *
    */
   const performCheckout = async (token, items, addresses) => {
+    if (!validateRequest(items, addresses)) return false;
+
+    try {
+      await axios.post(
+        `${config.endpoint}/cart/checkout`,
+        { addressId: addresses.selected },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      enqueueSnackbar("Order placed successfully", { variant: "success" });
+
+      // Update wallet balance locally
+      const newBalance =
+        Number(localStorage.getItem("balance")) - getTotalCartValue(items);
+      localStorage.setItem("balance", newBalance);
+
+      history.push("/thanks");
+      return true;
+    } catch (e) {
+      if (e.response) {
+        enqueueSnackbar(e.response.data.message, { variant: "error" });
+      } else {
+        enqueueSnackbar(
+          "Could not place order. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+      return false;
+    }
   };
 
-  // TODO: CRIO_TASK_MODULE_CHECKOUT - Fetch addressses if logged in, otherwise show info message and redirect to Products page
-
+  // Fetch addresses if logged in, otherwise show info message and redirect to Products page
+  useEffect(() => {
+    if (token) {
+      getAddresses(token);
+    } else {
+      enqueueSnackbar("You must be logged in to access checkout page", {
+        variant: "info",
+      });
+      history.push("/");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Fetch products and cart data on page load
   useEffect(() => {
     const onLoadHandler = async () => {
       const productsData = await getProducts();
-<<<<<<< ours
+
       const cartData = await fetchCart(token);
 
       if (productsData && cartData) {
         const cartDetails = generateCartItemsFrom(cartData, productsData);
-=======
-
-      const cartData = await fetchCart(token);
-
-      if (productsData && cartData) {
-        const cartDetails = await generateCartItemsFrom(cartData, productsData);
->>>>>>> theirs
         setItems(cartDetails);
       }
     };
@@ -430,18 +393,41 @@ const Checkout = () => {
               Select the address you want to get your order delivered.
             </Typography>
             <Divider />
-<<<<<<< ours
-            <Box></Box>
-=======
             <Box>
-              {/* TODO: CRIO_TASK_MODULE_CHECKOUT - Display list of addresses and corresponding "Delete" buttons, if present, of which 1 can be selected */}
-               <Typography my="1rem">
-                 No addresses found for this account. Please add one to proceed
-               </Typography>
+              {addresses.all.length ? (
+                addresses.all.map((address) => (
+                  <Box
+                    key={address._id}
+                    className={
+                      addresses.selected === address._id
+                        ? "address-item selected"
+                        : "address-item not-selected"
+                    }
+                    onClick={() =>
+                      setAddresses({ ...addresses, selected: address._id })
+                    }
+                  >
+                    <Typography>{address.address}</Typography>
+                    <Button
+                      startIcon={<Delete />}
+                      onClick={(e) => {
+                        e.stopPropagation(); // don't also select it
+                        deleteAddress(token, address._id);
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </Box>
+                ))
+              ) : (
+                <Typography my="1rem">
+                  No addresses found for this account. Please add one to proceed
+                </Typography>
+              )}
             </Box>
 
-            {/* TODO: CRIO_TASK_MODULE_CHECKOUT - Dislay either "Add new address" button or the <AddNewAddressView> component to edit the currently selected address */}
-            <Button
+            {!newAddress.isAddingNewAddress ? (
+              <Button
                 color="primary"
                 variant="contained"
                 id="add-new-btn"
@@ -454,14 +440,15 @@ const Checkout = () => {
                 }}
               >
                 Add new address
-            </Button>
-            <AddNewAddressView
+              </Button>
+            ) : (
+              <AddNewAddressView
                 token={token}
                 newAddress={newAddress}
                 handleNewAddress={setNewAddress}
                 addAddress={addAddress}
-            />
->>>>>>> theirs
+              />
+            )}
 
             <Typography color="#3C3C3C" variant="h4" my="1rem">
               Payment
@@ -479,14 +466,11 @@ const Checkout = () => {
               </Typography>
             </Box>
 
-<<<<<<< ours
-            <Button startIcon={<CreditCard />} variant="contained">
-=======
             <Button
               startIcon={<CreditCard />}
               variant="contained"
+              onClick={() => performCheckout(token, items, addresses)}
             >
->>>>>>> theirs
               PLACE ORDER
             </Button>
           </Box>
@@ -500,8 +484,4 @@ const Checkout = () => {
   );
 };
 
-<<<<<<< ours
 export default Checkout;
-=======
-export default Checkout;
->>>>>>> theirs
