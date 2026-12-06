@@ -42,17 +42,65 @@ import Header from "./Header";
  * @property {string} productId - Unique ID for the product
  */
 
-
-
 const Checkout = () => {
+  const token = localStorage.getItem("token");
+  const history = useHistory();
+  const { enqueueSnackbar } = useSnackbar();
+  const [items, setItems] = useState([]);
+  const [products, setProducts] = useState([]);
 
+  // Fetch the entire products list
+  const getProducts = async () => {
+    try {
+      const response = await axios.get(`${config.endpoint}/products`);
+      setProducts(response.data);
+      return response.data;
+    } catch (e) {
+      if (e.response && e.response.status === 500) {
+        enqueueSnackbar(e.response.data.message, { variant: "error" });
+        return null;
+      } else {
+        enqueueSnackbar(
+          "Could not fetch products. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+    }
+  };
 
+  // Fetch cart data
+  const fetchCart = async (token) => {
+    if (!token) return;
+    try {
+      const response = await axios.get(`${config.endpoint}/cart`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+    } catch {
+      enqueueSnackbar(
+        "Could not fetch cart details. Check that the backend is running, reachable and returns valid JSON.",
+        { variant: "error" }
+      );
+      return null;
+    }
+  };
 
+  // Fetch products and cart data on page load
+  useEffect(() => {
+    const onLoadHandler = async () => {
+      const productsData = await getProducts();
+      const cartData = await fetchCart(token);
 
-
-
-
-
+      if (productsData && cartData) {
+        const cartDetails = generateCartItemsFrom(cartData, productsData);
+        setItems(cartDetails);
+      }
+    };
+    onLoadHandler();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
@@ -69,9 +117,7 @@ const Checkout = () => {
               Select the address you want to get your order delivered.
             </Typography>
             <Divider />
-            <Box>
-            </Box>
-
+            <Box></Box>
 
             <Typography color="#3C3C3C" variant="h4" my="1rem">
               Payment
@@ -89,10 +135,7 @@ const Checkout = () => {
               </Typography>
             </Box>
 
-            <Button
-              startIcon={<CreditCard />}
-              variant="contained"
-            >
+            <Button startIcon={<CreditCard />} variant="contained">
               PLACE ORDER
             </Button>
           </Box>

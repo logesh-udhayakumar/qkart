@@ -6,6 +6,7 @@ import theme from "./theme";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Products from "./components/Products";
+import Checkout from "./components/Checkout";
 
 export const config = {
   endpoint:
@@ -21,6 +22,7 @@ function App() {
           <Route exact path="/" component={Products} />
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
+          <Route path="/checkout" component={Checkout} />
         </Switch>
       </div>
     </ThemeProvider>

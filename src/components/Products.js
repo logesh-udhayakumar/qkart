@@ -10,25 +10,15 @@ import axios from "axios";
 import { useSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { config } from "../App";
+import Cart, { generateCartItemsFrom } from "./Cart";
 import Footer from "./Footer";
 import Header from "./Header";
-<<<<<<< ours
 import ProductCard from "./ProductCard";
 import "./Products.css";
 
-const Products = () => {
-  const { enqueueSnackbar } = useSnackbar();
-  const [products, setProducts] = useState([]); // full list from /products
-  const [filteredProducts, setFilteredProducts] = useState([]); // what the grid shows
-  const [loading, setLoading] = useState(false);
-  const [debounceTimeout, setDebounceTimeout] = useState(null);
-=======
-import "./Products.css";
-
-
 /**
  * @typedef {Object} CartItem -  - Data on product added to cart
- * 
+ *
  * @property {string} name - The name or title of the product in cart
  * @property {string} qty - The quantity of product added to cart
  * @property {string} category - The category that the product belongs to
@@ -39,14 +29,18 @@ import "./Products.css";
  */
 
 const Products = () => {
->>>>>>> theirs
+  const { enqueueSnackbar } = useSnackbar();
+  const [products, setProducts] = useState([]); // all products from GET /products
+  const [filteredProducts, setFilteredProducts] = useState([]); // what the grid shows
+  const [loading, setLoading] = useState(false);
+  const [debounceTimeout, setDebounceTimeout] = useState(null);
+  const [items, setItems] = useState([]); // full details of products in cart
+
+  const token = localStorage.getItem("token");
+  const username = localStorage.getItem("username");
 
   /**
    * Make API call to get the products list and store it to display the products
-   *
-   * @returns { Array.<Product> }
-   *      Array of objects with complete data on all available products
-<<<<<<< ours
    */
   const performAPICall = async () => {
     setLoading(true);
@@ -68,54 +62,10 @@ const Products = () => {
     } finally {
       setLoading(false);
     }
-=======
-   *
-   * API endpoint - "GET /products"
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "name": "iPhone XR",
-   *          "category": "Phones",
-   *          "cost": 100,
-   *          "rating": 4,
-   *          "image": "https://i.imgur.com/lulqWzW.jpg",
-   *          "_id": "v4sLtEcMpzabRyfx"
-   *      },
-   *      {
-   *          "name": "Basketball",
-   *          "category": "Sports",
-   *          "cost": 100,
-   *          "rating": 5,
-   *          "image": "https://i.imgur.com/lulqWzW.jpg",
-   *          "_id": "upLK9JbQ4rMhTwt4"
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 500
-   * {
-   *      "success": false,
-   *      "message": "Something went wrong. Check the backend console for more details"
-   * }
-   */
-  const performAPICall = async () => {
->>>>>>> theirs
   };
 
   /**
-   * Definition for search handler
-   * This is the function that is called on adding new search keys
-   *
-   * @param {string} text
-   *    Text user types in the search bar. To filter the displayed products based on this text.
-   *
-   * @returns { Array.<Product> }
-   *      Array of objects with complete data on filtered set of products
-   *
-   * API endpoint - "GET /products/search?value=<search-query>"
-<<<<<<< ours
+   * Search products by title or category.
    *   200 -> matching products
    *   404 -> no products matched
    */
@@ -140,33 +90,18 @@ const Products = () => {
       }
       return null;
     }
-=======
-   *
-   */
-  const performSearch = async (text) => {
->>>>>>> theirs
   };
 
   /**
-   * Definition for debounce handler
-   * With debounce, this is the function to be called whenever the user types text in the searchbar field
-   *
-   * @param {{ target: { value: string } }} event
-   *    JS event object emitted from the search input field
-   *
-   * @param {NodeJS.Timeout} debounceTimeout
-   *    Timer id set for the previous debounce call
-<<<<<<< ours
+   * Run the search only after the user stops typing for 500ms.
    */
   const debounceSearch = (event, debounceTimeout) => {
     const value = event.target.value;
 
-    // Cancel the search scheduled by the previous keystroke
     if (debounceTimeout) {
       clearTimeout(debounceTimeout);
     }
 
-    // Schedule a new search 500ms from now
     const timeout = setTimeout(() => {
       performSearch(value);
     }, 500);
@@ -174,67 +109,34 @@ const Products = () => {
     setDebounceTimeout(timeout);
   };
 
-  useEffect(() => {
-    performAPICall();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-=======
-   *
-   */
-  const debounceSearch = (event, debounceTimeout) => {
-  };
-
-
   /**
-   * Perform the API call to fetch the user's cart and return the response
-   *
-   * @param {string} token - Authentication token returned on login
+   * Fetch the logged in user's cart: GET /cart
    *
    * @returns { Array.<{ productId: string, qty: number }> | null }
-   *    The response JSON object
-   *
-   * Example for successful response from backend:
-   * HTTP 200
-   * [
-   *      {
-   *          "productId": "KCRwjF7lN97HnEaY",
-   *          "qty": 3
-   *      },
-   *      {
-   *          "productId": "BW0jAAeDJmlZCF8i",
-   *          "qty": 1
-   *      }
-   * ]
-   *
-   * Example for failed response from backend:
-   * HTTP 401
-   * {
-   *      "success": false,
-   *      "message": "Protected route, Oauth2 Bearer token not found"
-   * }
    */
   const fetchCart = async (token) => {
     if (!token) return;
 
     try {
-      // TODO: CRIO_TASK_MODULE_CART - Pass Bearer token inside "Authorization" header to get data from "GET /cart" API and return the response data
+      const response = await axios.get(`${config.endpoint}/cart`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
     } catch (e) {
       if (e.response && e.response.status === 400) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
       } else {
         enqueueSnackbar(
           "Could not fetch cart details. Check that the backend is running, reachable and returns valid JSON.",
-          {
-            variant: "error",
-          }
+          { variant: "error" }
         );
       }
       return null;
     }
   };
 
-
-  // TODO: CRIO_TASK_MODULE_CART - Return if a product already exists in the cart
   /**
    * Return if a product already is present in the cart
    *
@@ -245,9 +147,9 @@ const Products = () => {
    *
    * @returns { Boolean }
    *    Whether a product of given "productId" exists in the "items" array
-   *
    */
   const isItemInCart = (items, productId) => {
+    return items.some((item) => item.productId === productId);
   };
 
   /**
@@ -294,14 +196,62 @@ const Products = () => {
     qty,
     options = { preventDuplicate: false }
   ) => {
+    // Only logged in users can add to cart
+    if (!token) {
+      enqueueSnackbar("Login to add an item to the Cart", {
+        variant: "warning",
+      });
+      return;
+    }
+
+    // "ADD TO CART" on a product that is already in the cart
+    if (options.preventDuplicate && isItemInCart(items, productId)) {
+      enqueueSnackbar(
+        "Item already in cart. Use the cart sidebar to update quantity or remove item.",
+        { variant: "warning" }
+      );
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        `${config.endpoint}/cart`,
+        { productId, qty },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      // Backend returns the whole updated cart -> rebuild full item details
+      setItems(generateCartItemsFrom(response.data, products));
+    } catch (e) {
+      if (e.response) {
+        enqueueSnackbar(e.response.data.message, { variant: "error" });
+      } else {
+        enqueueSnackbar(
+          "Could not add product to cart. Check that the backend is running, reachable and returns valid JSON.",
+          { variant: "error" }
+        );
+      }
+    }
   };
 
->>>>>>> theirs
+  // On page load: get all products, then the cart, then combine them
+  useEffect(() => {
+    const onLoadHandler = async () => {
+      const productsData = await performAPICall();
+      const cartData = await fetchCart(token);
+      const cartDetails = generateCartItemsFrom(cartData, productsData);
+      setItems(cartDetails);
+    };
+    onLoadHandler();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>
       <Header>
-<<<<<<< ours
         {/* Search view for desktops */}
         <TextField
           className="search-desktop"
@@ -320,11 +270,6 @@ const Products = () => {
       </Header>
 
       {/* Search view for mobiles */}
-=======
-
-      </Header>
-
->>>>>>> theirs
       <TextField
         className="search-mobile"
         size="small"
@@ -338,52 +283,63 @@ const Products = () => {
         }}
         placeholder="Search for items/categories"
         name="search"
-<<<<<<< ours
         onChange={(e) => debounceSearch(e, debounceTimeout)}
       />
 
       <Grid container>
-        <Grid item className="product-grid">
-          <Box className="hero">
-            <p className="hero-heading">
-              India’s <span className="hero-highlight">FASTEST DELIVERY</span>{" "}
-              to your door step
-            </p>
-          </Box>
+        {/* LEFT: hero + products */}
+        <Grid item xs={12} md={username ? 9 : 12}>
+          <Grid container>
+            <Grid item className="product-grid">
+              <Box className="hero">
+                <p className="hero-heading">
+                  India’s{" "}
+                  <span className="hero-highlight">FASTEST DELIVERY</span> to
+                  your door step
+                </p>
+              </Box>
+            </Grid>
+          </Grid>
+
+          {loading ? (
+            <Box className="loading">
+              <CircularProgress />
+              <h4>Loading Products</h4>
+            </Box>
+          ) : filteredProducts.length === 0 ? (
+            <Box className="loading">
+              <SentimentDissatisfied color="action" />
+              <h4>No products found</h4>
+            </Box>
+          ) : (
+            <Grid container spacing={2} paddingX={2} paddingY={2}>
+              {filteredProducts.map((product) => (
+                <Grid item xs={6} md={3} key={product._id}>
+                  <ProductCard
+                    product={product}
+                    handleAddToCart={() =>
+                      addToCart(token, items, products, product._id, 1, {
+                        preventDuplicate: true,
+                      })
+                    }
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          )}
         </Grid>
+
+        {/* RIGHT: cart, only when logged in */}
+        {username && (
+          <Grid item xs={12} md={3} bgcolor="#E9F5E1">
+            <Cart products={products} items={items} handleQuantity={addToCart} />
+          </Grid>
+        )}
       </Grid>
 
-      {loading ? (
-        <Box className="loading">
-          <CircularProgress />
-          <h4>Loading Products</h4>
-        </Box>
-      ) : filteredProducts.length === 0 ? (
-        <Box className="loading">
-          <SentimentDissatisfied color="action" />
-          <h4>No products found</h4>
-        </Box>
-      ) : (
-        <Grid container spacing={2} paddingX={2} paddingY={2}>
-          {filteredProducts.map((product) => (
-            <Grid item xs={6} md={3} key={product._id}>
-              <ProductCard product={product} />
-            </Grid>
-          ))}
-        </Grid>
-      )}
-
-=======
-      />
-        {/* TODO: CRIO_TASK_MODULE_CART - Display the Cart component */}
->>>>>>> theirs
       <Footer />
     </div>
   );
 };
 
-<<<<<<< ours
 export default Products;
-=======
-export default Products;
->>>>>>> theirs
