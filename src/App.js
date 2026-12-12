@@ -10,8 +10,7 @@ import Checkout from "./components/Checkout";
 import Thanks from "./components/Thanks";
 
 export const config = {
-  endpoint:
-    ipConfig.backendEndpoint || `http://${ipConfig.workspaceIp}:8082/api/v1`,
+    endpoint: `https://qkart-81eg.onrender.com/api/v1`,
 };
 
 function App() {
